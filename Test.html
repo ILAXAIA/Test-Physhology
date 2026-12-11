@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platonus — Тестирование</title>
+    <style>
+        :root {
+            --bg-body: #f1f3f6;
+            --bg-card: #ffffff;
+            --sidebar-bg: #263238;
+            --sidebar-hover: #37474f;
+            --sidebar-active: #1e282d;
+            --text-main: #333333;
+            --text-muted: #6c757d;
+            --border-color: #e5e8ec;
+            --crimson-btn: #c2185b;
+            --blue-btn: #0069d9;
+            --green-answered: #00a878;
+            --blue-current: #0056b3;
+            --gray-unanswered: #e9ecef;
+            --red-wrong: #dc3545;
+            --yellow-star: #ffc107;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Верхняя системная панель (Navbar) */
+        .top-navbar {
+            background: #ffffff;
+            height: 50px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .burger-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #555;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .burger-btn:hover {
+            background: #f0f2f5;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .sitemap-btn {
+            background-color: var(--crimson-btn);
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lang-switch {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .lang-switch span.active {
+            color: #000;
+            font-weight: 700;
+        }
+
+        .mail-icon-wrap {
+            position: relative;
+            color: #666;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .mail-badge {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background: #e53935;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 8px;
+        }
+
+        .mini-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #cfd8dc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #37474f;
+            position: relative;
+        }
+
+        .mini-avatar::after {
+            content: "";
+            width: 7px;
+            height: 7px;
+            background: #4caf50;
+            border: 1.5px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+
+        /* Основной макет с левой панелью */
+        .layout-wrapper {
+            display: flex;
+            flex: 1;
+            position: relative;
+        }
+
+        .sidebar {
+            width: 240px;
+            background-color: var(--sidebar-bg);
+            color: #cfd8dc;
+            flex-shrink: 0;
+            transition: margin-left 0.25s ease, transform 0.25s ease;
+            z-index: 90;
+        }
+
+        .sidebar.collapsed {
+            margin-left: -240px;
+        }
+
+        .sidebar-header {
+            padding: 14px 16px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            background: #1c262b;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 8px 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 16px;
+            color: #b0bec5;
+            text-decoration: none;
+            font-size: 13px;
+            border-left: 3px solid transparent;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar-menu li a:hover {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .sidebar-menu li.active a {
+            background: var(--sidebar-active);
+            color: #ffffff;
+            border-left-color: var(--crimson-btn);
+            font-weight: 500;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 50px 0 0 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 85;
+        }
+
+        /* Контентная область */
+        .main-content {
+            flex: 1;
+            padding: 14px;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 980px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+            margin-bottom: 14px;
+        }
+
+        /* Верхняя карточка студента и таймера */
+        .student-card-top {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f0f2f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .student-card-body {
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .student-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .student-avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            border: 2px solid #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 600;
+            color: #475569;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .student-avatar::after {
+            content: "";
+            width: 13px;
+            height: 13px;
+            background: #22c55e;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 3px;
+            right: 3px;
+        }
+
+        .subject-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .subject-info span {
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .timer-box {
+            text-align: right;
+            margin-left: auto;
+        }
+
+        .timer-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .timer-value {
+            font-size: 23px;
+            font-weight: 500;
+            color: #495057;
+            margin: 4px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-text {
+            font-size: 11.5px;
+            color: #007bff;
+            margin-bottom: 8px;
+        }
+
+        .show-all-btn {
+            background-color: var(--blue-btn);
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .show-all-btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Карточка вопроса */
+        .question-card {
+            padding: 18px 20px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .q-nav-arrows {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 13.5px;
+            color: #555;
+        }
+
+        .arrow-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #777;
+            padding: 2px 6px;
+        }
+
+        .arrow-btn:hover {
+            color: #000;
+        }
+
+        .q-select {
+            border: none;
+            background: transparent;
+            font-size: 13.5px;
+            color: #444;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #d1d5db;
+            transition: color 0.15s;
+        }
+
+        .star-btn.active {
+            color: var(--yellow-star);
+        }
+
+        .question-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 13px 16px;
+            background-color: #f8f9fa;
+            border: 1px solid #f0f0f0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.15s;
+            font-size: 13.5px;
+            color: #333;
+        }
+
+        .option-item:hover {
+            background-color: #f1f4f8;
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 14px;
+            width: 16px;
+            height: 16px;
+            accent-color: #0069d9;
+            cursor: pointer;
+        }
+
+        .option-item.correct-ans {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            font-weight: 500;
+        }
+
+        .option-item.wrong-ans {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        /* Нижняя сетка и кнопка Завершить */
+        .bottom-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-top: 12px;
+        }
+
+        .question-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-width: 740px;
+        }
+
+        .grid-btn {
+            min-width: 28px;
+            height: 28px;
+            padding: 0 6px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--gray-unanswered);
+            color: #495057;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .grid-btn.answered {
+            background-color: var(--green-answered);
+            color: #ffffff;
+        }
+
+        .grid-btn.current {
+            background-color: var(--blue-current);
+            color: #ffffff;
+        }
+
+        .grid-btn.flagged::after {
+            content: "★";
+            position: absolute;
+            top: -4px;
+            right: -1px;
+            font-size: 8px;
+            color: var(--yellow-star);
+            text-shadow: 0 0 2px #000;
+        }
+
+        .grid-btn.res-correct {
+            background-color: var(--green-answered);
+            color: #ffffff;
+        }
+
+        .grid-btn.res-wrong {
+            background-color: var(--red-wrong);
+            color: #ffffff;
+        }
+
+        .finish-btn {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #4b5563;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .finish-btn:hover {
+            background-color: #f3f4f6;
+        }
+
+        /* Модальное окно "Показать все вопросы" */
+        .all-questions-panel {
+            display: none;
+            padding: 16px 20px;
+        }
+
+        .all-q-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .all-q-item:hover {
+            background: #f9fafb;
+        }
+
+        /* Результат */
+        .result-banner {
+            display: none;
+            background: #e8f4fd;
+            border: 1px solid #b8daff;
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .restart-btn {
+            background: #0056b3;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* Футер как в Platonus */
+        .platonus-footer {
+            text-align: center;
+            font-size: 11px;
+            color: #888;
+            padding: 16px 0 6px;
+        }
+
+        /* Адаптив для телефонов (как на скриншоте) */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 50px;
+                bottom: 0;
+                left: 0;
+                margin-left: 0;
+                transform: translateX(-100%);
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .sidebar.collapsed {
+                margin-left: 0;
+            }
+            .sidebar-overlay.active {
+                display: block;
+            }
+            .student-card-body {
+                align-items: flex-start;
+            }
+            .timer-box {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                border-top: 1px solid #f0f2f5;
+                padding-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Верхняя навигационная панель -->
+    <header class="top-navbar">
+        <div class="nav-left">
+            <button class="burger-btn" onclick="toggleSidebar()" title="Меню">&#9776;</button>
+        </div>
+        <div class="nav-right">
+            <button class="sitemap-btn" onclick="toggleSidebar()">&#128423; Карта сайта</button>
+            <div class="lang-switch">
+                <span>KZ</span> | <span class="active">RU</span> | <span>EN</span>
+            </div>
+            <div class="mail-icon-wrap">
+                &#9993;
+                <span class="mail-badge">3</span>
+            </div>
+            <div class="mini-avatar" id="miniAvatar">ST</div>
+        </div>
+    </header>
+
+    <div class="layout-wrapper">
+        <!-- Левая боковая панель -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span>PLATONUS</span>
+                <span style="font-size: 11px; color: #90a4ae; font-weight: 400;">IITU</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" onclick="return false;">&#127968; Главная страница</a></li>
+                <li><a href="#" onclick="return false;">&#128100; Личный кабинет</a></li>
+                <li><a href="#" onclick="return false;">&#128197; Расписание занятий</a></li>
+                <li><a href="#" onclick="return false;">&#128214; Учебная аудитория</a></li>
+                <li><a href="#" onclick="return false;">&#128203; Журнал оценок</a></li>
+                <li class="active"><a href="#" onclick="return false;">&#9997; Тестирование</a></li>
+                <li><a href="#" onclick="return false;">&#128196; Транскрипт</a></li>
+                <li><a href="#" onclick="return false;">&#128172; Сообщения</a></li>
+            </ul>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Итоги -->
+                <div class="result-banner" id="resultBanner">
+                    <div>
+                        <strong id="scoreText" style="font-size: 15px;">Результат: 0 из 0</strong>
+                        <p style="font-size: 12.5px; color: #555; margin-top: 3px;">Выбирайте номера вопросов снизу, чтобы проверить свои ответы.</p>
+                    </div>
+                    <button class="restart-btn" onclick="restartTest()">Пройти заново</button>
+                </div>
+
+                <!-- Карточка дисциплины и таймера -->
+                <div class="card">
+                    <div class="student-card-top">
+                        <span id="studentFullName">Студент IITU</span>
+                        <span style="color: #888; cursor: pointer;" onclick="toggleStudentBody()">&#8963;</span>
+                    </div>
+                    <div class="student-card-body" id="studentCardBody">
+                        <div class="student-left">
+                            <div class="student-avatar" id="bigAvatar">ST</div>
+                            <div class="subject-info">
+                                <p>&#128218; Дисциплина: <span id="subjectName">Физика</span></p>
+                                <p>&#128337; Время тестирования: <span id="totalTimeText">40 мин.</span></p>
+                                <p>&#9776; Вид контроля: <span id="controlType">Текущая оценка</span></p>
+                            </div>
+                        </div>
+                        <div class="timer-box">
+                            <div class="timer-label">До завершения<br>осталось</div>
+                            <div class="timer-value" id="timerDisplay">40:00</div>
+                            <div class="progress-text" id="progressText">Вы ответили на 0 из 0</div>
+                            <button class="show-all-btn" onclick="toggleAllQuestions()">Показать все вопросы</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Панель обзора всех вопросов (скрыта по умолчанию) -->
+                <div class="card all-questions-panel" id="allQuestionsPanel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <strong style="font-size:14px;">Список всех вопросов</strong>
+                        <button class="finish-btn" style="padding:4px 10px;" onclick="toggleAllQuestions()">Закрыть</button>
+                    </div>
+                    <div id="allQuestionsList"></div>
+                </div>
+
+                <!-- Карточка текущего вопроса -->
+                <div class="card question-card">
+                    <div class="question-header">
+                        <div class="q-nav-arrows">
+                            <button class="arrow-btn" onclick="prevQuestion()">&#8249;</button>
+                            <select class="q-select" id="questionSelect" onchange="jumpToQuestion(this.value)"></select>
+                            <button class="arrow-btn" onclick="nextQuestion()">&#8250;</button>
+                        </div>
+                        <button class="star-btn" id="starBtn" onclick="toggleFlag()" title="Отметить вопрос">&#9733;</button>
+                    </div>
+
+                    <div class="question-text" id="questionText">Загрузка...</div>
+
+                    <div class="options-list" id="optionsContainer"></div>
+
+                    <div class="bottom-controls">
+                        <div class="question-grid" id="questionGrid"></div>
+                        <button class="finish-btn" id="finishBtn" onclick="finishTest()">Завершить</button>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="platonus-footer">
+                &copy; Platonus v5.28.1 build# 54 | 2006-2026 Platonus
+            </footer>
+        </main>
+    </div>
+
+<script>
+    // ==========================================
+    // НАСТРОЙКИ И БАЗА ВОПРОСОВ (ПСИХОЛОГИЯ)
+    // ==========================================
+    const TEST_CONFIG = {
+        studentName: "Студент IITU",
+        initials: "ST",
+        subject: "Психология",
+        controlType: "Текущая оценка",
+        timeMinutes: 60
+    };
+
+    const questions = [
+        {
+            q: "1. Who developed and systematized the classical typology of temperaments in ancient times?",
+            options: ["Hippocrates", "Aristotle", "Immanuel Kant", "Ivan Pavlov", "Claudius Galen"],
+            correct: 4
+        },
+        {
+            q: "2. According to Ivan Pavlov, what are the three innate properties of the nervous system that define temperament?",
+            options: ["Speed, focus, and energy", "Strength, flexibility, and determination", "Mobility, agility, and attention", "Reaction time, patience, and balance", "Strength, mobility, and balance"],
+            correct: 4
+        },
+        {
+            q: "3. Which temperament thrives on leadership and immediate action?",
+            options: ["Phlegmatic", "Melancholic", "Sanguine", "None of them", "Choleric"],
+            correct: 4
+        },
+        {
+            q: "4. What does the term \"temperament\" primarily refer to in psychology?",
+            options: ["A learned set of personality traits", "The social environment of an individual", "A person's education level", "Cultural norms", "Innate, biologically-based behavioral tendencies"],
+            correct: 4
+        },
+        {
+            q: "5. Which temperament is described as being calm, analytical, and systematic in problem-solving?",
+            options: ["Sanguine", "Choleric", "Melancholic", "Unpredictable", "Phlegmatic"],
+            correct: 4
+        },
+        {
+            q: "6. What type of temperament is most likely to quickly adapt to new plans or circumstances?",
+            options: ["Phlegmatic", "Melancholic", "Choleric", "Inflexible", "Sanguine"],
+            correct: 4
+        },
+        {
+            q: "7. What is the primary distinction between temperament and character?",
+            options: ["Temperament changes significantly, while character is static.", "Temperament is based on socialization, while character is innate.", "Temperament involves core values, while character does not.", "Temperament develops through life experience, while character does not.", "Temperament is biological, while character is shaped by life experiences."],
+            correct: 4
+        },
+        {
+            q: "8. Which temperament needs structure and emotional support to thrive?",
+            options: ["Sanguine", "Phlegmatic", "Choleric", "Unpredictable", "Melancholic"],
+            correct: 4
+        },
+        {
+            q: "9. Which of the following is NOT a cognitive process?",
+            options: ["Perception.", "Breathing.", "Memory.", "Learning.", "Decision-making."],
+            correct: 1
+        },
+        {
+            q: "10. What is motivation?",
+            options: ["A method to plan tasks.", "The process that initiates, guides, and maintains goal-oriented behaviors.", "A technique for managing emotions.", "A form of reward system.", "A cognitive assessment of outcomes."],
+            correct: 1
+        },
+        {
+            q: "11. What does Maslow’s hierarchy of needs represent?",
+            options: ["A list of biological drives.", "Levels of motivation based on human needs.", "Stages of emotional development.", "Steps to achieve cognitive growth.", "A method for intrinsic motivation."],
+            correct: 1
+        },
+        {
+            q: "12. What is an example of extrinsic motivation?",
+            options: ["Solving a puzzle for fun", "Studying to earn a prize", "Reading a book for relaxation", "Learning to satisfy curiosity", "Exploring new skills for personal growth"],
+            correct: 1
+        },
+        {
+            q: "13. What is introspection?",
+            options: ["Observing others' behavior", "Looking inward at oneself", "Asking questions in a survey", "Conducting experiments", "Recording natural events"],
+            correct: 1
+        },
+        {
+            q: "14. Who used introspection to study consciousness?",
+            options: ["Burrhus Skinner", "Wilhelm Wundt", "Abraham Maslow", "Ivan Pavlov", "Albert Bandura"],
+            correct: 1
+        },
+        {
+            q: "15. Which method involves viewing behavior of others without manipulation?",
+            options: ["Observation", "Case study", "Testing", "Survey", "Introspection"],
+            correct: 0
+        },
+        {
+            q: "16. What type of data can be obtained through observation?",
+            options: ["Only qualitative", "Only quantitative", "Both qualitative and quantitative", "Neither qualitative nor quantitative", "Hypothetical data"],
+            correct: 2
+        },
+        {
+            q: "17. What is intrinsic motivation?",
+            options: ["Motivation driven by external rewards.", "Motivation that comes from within, like a passion for a task.", "Motivation that depends on peer approval.", "Motivation based on competition with others.", "Motivation that fades without external pressure."],
+            correct: 1
+        },
+        {
+            q: "18. What is a benefit of identifying personal values?",
+            options: ["Making random choices based on circumstances.", "Aligning goals with what is meaningful to you.", "Focusing solely on extrinsic rewards.", "Ignoring intrinsic motivation in decision-making.", "Relying on others to define your priorities."],
+            correct: 1
+        },
+        {
+            q: "19. What is the literal meaning of the word \"psychology\"?",
+            options: ["Study of psychopathology", "Study of unconsciousness", "Study of consciousness", "Study of the soul", "Study of emotions"],
+            correct: 3
+        },
+        {
+            q: "20. Who established the first experimental psychology laboratory?",
+            options: ["Aristotle", "Wilhelm Wundt", "Ivan Pavlov", "Carl Jung", "John Watson"],
+            correct: 1
+        },
+        {
+            q: "21. What is the primary focus of behaviorism?",
+            options: ["Cognitive processes", "Emotional development", "Observable behavior", "Personality development", "Neuroscience"],
+            correct: 2
+        },
+        {
+            q: "22. What are the research methods used in modern psychology?",
+            options: ["Myths and legends", "Psychoanalysis only", "Introspection and logic", "Experimental and diagnostic techniques", "Observations only"],
+            correct: 3
+        },
+        {
+            q: "23. Which school of psychology focuses on the connection between stimulus and response?",
+            options: ["Depth psychology", "Behaviorism", "Gestalt", "Cognitive psychology", "Existential"],
+            correct: 1
+        },
+        {
+            q: "24. How is psychology categorized as a science?",
+            options: ["It studies only philosophical ideas.", "It observes, describes, predicts, and explains behavior and mental processes.", "It focuses solely on experimental findings.", "It rejects natural sciences.", "It relies exclusively on introspection."],
+            correct: 1
+        },
+        {
+            q: "25. Which of the Big Five personality traits is associated with being organized, responsible, and goal-directed?",
+            options: ["Openness", "Extraversion", "Agreeableness", "Conscientiousness", "Neuroticism"],
+            correct: 3
+        },
+        {
+            q: "26. Which of the Big Five personality traits reflects a tendency to experience emotions such as anxiety, anger, and sadness?",
+            options: ["Extraversion", "Neuroticism", "Openness", "Agreeableness", "Conscientiousness"],
+            correct: 1
+        },
+        {
+            q: "27. Which Big Five trait is linked to being imaginative, curious, and open to new experiences?",
+            options: ["Agreeableness", "Extraversion", "Conscientiousness", "Openness", "Neuroticism"],
+            correct: 3
+        },
+        {
+            q: "28. What does the \"Extraversion\" trait in the Big Five describe?",
+            options: ["A preference for solitude and reflection", "A tendency to seek social interaction and energy from others", "A focus on organization and planning", "A disposition towards anxiety and moodiness", "A concern for others' well-being"],
+            correct: 1
+        },
+        {
+            q: "29. Which of the Big Five traits is characterized by trust, kindness, and a cooperative nature?",
+            options: ["Conscientiousness", "Openness", "Agreeableness", "Extraversion", "Neuroticism"],
+            correct: 2
+        },
+        {
+            q: "30. What is the definition of stress in psychology?",
+            options: ["A purely physical reaction", "A feeling of strain and pressure", "A state of euphoria and relaxation", "The absence of challenges", "A feeling of losing hope"],
+            correct: 1
+        },
+        {
+            q: "31. What is \"eustress\"?",
+            options: ["Negative stress causing harm", "Positive stress that motivates and challenges", "Chronic stress leading to fatigue", "A complete absence of stress", "None of the above"],
+            correct: 1
+        },
+        {
+            q: "32. What helps to reduce stress factors effectively?",
+            options: ["Focusing on uncontrollable factors", "Ignoring stressors", "Understanding what is under your control", "Avoiding self-reflection", "Multitasking"],
+            correct: 2
+        },
+        {
+            q: "34. What are the 3 sides of communication?",
+            options: ["Interactive, Communicative, Perceptive", "Communicative, Perceptual, Symbolic", "Interactive, Analytical, Emotional", "Perceptive, Reactive, Logical", "Communicative, Interactive, Behavioral"],
+            correct: 0
+        },
+        {
+            q: "35. What is the best way to improve communication skills?",
+            options: ["Avoiding feedback to maintain control over the conversation", "Practicing active listening and asking clarifying questions", "Focusing only on nonverbal communication", "Using complex vocabulary to seem more authoritative", "Communicating only when necessary"],
+            correct: 1
+        },
+        {
+            q: "36. Which skill is the most crucial for the perceptual side of communication?",
+            options: ["Persuasion", "Active listening", "Critical thinking", "Creative storytelling", "Emotional detachment"],
+            correct: 1
+        },
+        {
+            q: "37. What does perception allow us to do?",
+            options: ["Make logical decisions", "Interpret and understand sensory information", "Remember past events", "Solve complex problems", "Focus on one task at a time"],
+            correct: 1
+        },
+        {
+            q: "38. What is the function of attention in cognition?",
+            options: ["To store information for future use", "To focus awareness on specific stimuli", "To recall information from memory", "To interpret sensory data", "To create new concepts"],
+            correct: 1
+        },
+        {
+            q: "39. Which of the following is an example of a real cognitive bias?",
+            options: ["Problem-solving bias", "Memory recall bias", "Confirmation bias", "Reasoning bias", "Learning new information bias"],
+            correct: 2
+        },
+        {
+            q: "40. Which of the following is the correct order of needs in Maslow’s hierarchy from the most basic to the highest?",
+            options: ["Self-actualization, Esteem, Love and Belonging, Safety, Physiological", "Physiological, Safety, Love and Belonging, Esteem, Self-actualization", "Physiological, Love and Belonging, Safety, Esteem, Self-actualization", "Safety, Physiological, Love and Belonging, Esteem, Self-actualization", "Esteem, Physiological, Safety, Love and Belonging, Self-actualization"],
+            correct: 1
+        },
+        {
+            q: "41. Which of the following best defines assertive behavior?",
+            options: ["Dominating others to ensure your needs are met, even at their expense.", "Avoiding all possible conflicts by prioritizing the needs of others over your own.", "Expressing your needs honestly and respectfully while respecting others' rights.", "Ignoring others’ opinions and focusing solely on your own thoughts, feelings and needs.", "Remaining silent to avoid expressing disagreement or dissatisfaction."],
+            correct: 2
+        },
+        {
+            q: "42. What is the “Halo Effect”?",
+            options: ["Overgeneralizing based on one positive trait", "Judging based on stereotypes", "Projecting your emotions onto others", "Focusing on first impressions", "Avoiding non-verbal cues"],
+            correct: 0
+        },
+        {
+            q: "43. What defines the observation method in psychology?",
+            options: ["Direct manipulation of variables", "Recording behavior as it naturally occurs", "Asking participants structured questions", "Analyzing dreams and fantasies", "Conducting long-term case histories"],
+            correct: 1
+        },
+        {
+            q: "44. What is typical for a case study in psychology?",
+            options: ["Short questionnaires given to random large samples", "In-depth analysis of a single person or a small group", "Controlled laboratory manipulation with unpredictable effects", "Measuring behavior at one single moment", "Using random assignment to groups"],
+            correct: 1
+        },
+        {
+            q: "45. What is a key feature of the interview method?",
+            options: ["Participants write anonymous responses by email", "Behavior is measured through body sensors", "Direct verbal communication with the participant", "Long-term tracking of development", "Statistical comparison of variables in its process"],
+            correct: 2
+        },
+        {
+            q: "46. What does testing in psychology typically involve?",
+            options: ["Measuring behavior over long periods to detect developmental trends", "Observing individuals in natural settings without intervention", "Administering standardized tasks to assess abilities, traits, or skills", "Conducting in-depth interviews to explore subjective experiences", "Observing individuals in setting with intervention"],
+            correct: 2
+        },
+        {
+            q: "47. What does a correlational study investigate?",
+            options: ["The accuracy of psychological tests across different cultures", "Detailed personal history of a single individual", "Statistical relationships between two or more variables", "Changes in behavior caused by experimental manipulation", "Immediate emotional reactions in controlled settings"],
+            correct: 2
+        },
+        {
+            q: "48. According to Self-Determination Theory, which of the following are the three needs which shape internal motivation?",
+            options: ["Competence, connection, and autonomy", "Achievement, power, and pleasure", "Safety, security, and comfort", "Recognition, reward, and status", "Curiosity, imagination, and creativity"],
+            correct: 0
+        },
+        {
+            q: "49. Which type of motivation is increased when basic psychological needs are satisfied due to Self-Determination Theory?",
+            options: ["Intrinsic motivation", "Extrinsic motivation", "Social motivation", "Biological motivation", "Random motivation"],
+            correct: 0
+        },
+        {
+            q: "50. What does self-determination mean in psychology?",
+            options: ["The ability to make choices and control one’s own behavior", "Acting only under pressure from external rewards or punishments", "Following instincts without conscious thought", "Relying entirely on others to make decisions", "Randomly choosing actions without purpose"],
+            correct: 0
+        },
+        {
+            q: "51. What does self-actualization refer to in psychology?",
+            options: ["Achieving material success, social recognition", "Acting without goals or planning", "Fully realizing personal potential by developing talents", "Following others’ directions in every decision", "Avoiding challenges and staying within comfort zones"],
+            correct: 2
+        },
+        {
+            q: "52. What is an example of intrinsic motivation?",
+            options: ["Solving a puzzle for personal enjoyment", "Studying to earn a prize", "Participating in a contest for a trophy", "Working to receive a salary", "Completing tasks to gain social recognition"],
+            correct: 0
+        },
+        {
+            q: "53. What is the main difference between intrinsic and extrinsic motivation?",
+            options: ["Intrinsic comes from personal satisfaction; extrinsic is from external rewards", "Intrinsic depends on social approval; extrinsic on personal interest", "Intrinsic is always stronger than extrinsic", "Extrinsic comes from habits; intrinsic comes from instincts", "Extrinsic never involves rewards"],
+            correct: 0
+        },
+        {
+            q: "54. What is an emotion in psychology?",
+            options: ["A subjective response accompanied by physiological changes and often linked to behavioral changes", "A long-lasting general feeling unrelated to specific events", "A purely cognitive and rational evaluation of a situation without bodily response", "A physical sensation without any psychological component", "A random thought that has no effect on behavior"],
+            correct: 0
+        },
+        {
+            q: "55. Which of the following are considered basic emotions?",
+            options: ["Happiness, sadness, fear, anger", "Motivation, curiosity, boredom, excitement", "Relaxation, stress, anxiety, flow", "Love, ambition, pride, jealousy", "Hunger, thirst, pain, pleasure"],
+            correct: 0
+        },
+        {
+            q: "56. What is emotional intelligence (EI)?",
+            options: ["The ability to recognize, understand, and manage one’s own and others’ emotions", "The capacity to memorize facts and solve mathematical problems", "A skill to act without considering feelings of others", "The tendency to avoid emotional situations", "The ability to control others’ emotions"],
+            correct: 0
+        },
+        {
+            q: "57. Which of the following are core components of emotional intelligence?",
+            options: ["Self-awareness, self-regulation, motivation, empathy, social skills", "Motivation, empathy, attention, perception, reasoning", "Strength, speed, self-awareness, endurance, flexibility", "Empathy, social skills creativity, problem-solving, motivation", "Self-regulation, motivation, reflection, imitation, repetition"],
+            correct: 0
+        },
+        {
+            q: "58. Which personality theory approach categorizes individuals by specific qualities rather than behavior or internal growth?",
+            options: ["Temperament", "Trait", "Humanistic", "Psychodynamic", "Cognitive"],
+            correct: 1
+        },
+        {
+            q: "59. Alex wants his idea to be implemented in the project because he believes it’s the best approach. He pushes firmly to convince others, even if it causes tension. Which conflict resolution style does Alex use?",
+            options: ["Competing", "Avoiding", "Accommodating", "Collaborating", "Compromising"],
+            correct: 0
+        },
+        {
+            q: "60. Lisa and her teammate disagree, but instead of addressing the issue, she decides to ignore the conflict and work on her own tasks, hoping the problem will disappear. Which conflict resolution style does Lisa use?",
+            options: ["Competing", "Avoiding", "Accommodating", "Collaborating", "Compromising"],
+            correct: 1
+        },
+        {
+            q: "61. Tom and his partner disagree on how to organize the report. Tom lets his partner choose the method because maintaining harmony is more important to him than having his idea implemented. Which conflict resolution style does Tom use?",
+            options: ["Competing", "Avoiding", "Accommodating", "Collaborating", "Compromising"],
+            correct: 2
+        },
+        {
+            q: "62. Two teammates disagree on the project approach. They sit together, discuss all options, and create a plan that integrates both ideas, satisfying both sides. Which conflict resolution style do they use?",
+            options: ["Competing", "Avoiding", "Accommodating", "Collaborating", "Compromising"],
+            correct: 3
+        },
+        {
+            q: "63. Anna and her teammate disagree about how to complete a project. They decide that each will give up part of their original demands to reach a solution they can both accept. Which conflict resolution style do they use?",
+            options: ["Competing", "Avoiding", "Accommodating", "Collaborating", "Compromising"],
+            correct: 4
+        },
+        {
+            q: "64. Liam selects a research topic based on his interests rather than teacher instructions. Which need is met due to Self-Determination Theory?",
+            options: ["Competence", "Autonomy", "Relatedness", "Extrinsic motivation", "Self-efficacy"],
+            correct: 1
+        },
+        {
+            q: "65. Mark collaborates with a study group to feel connected and supported. Which need is met due to Self-Determination Theory?",
+            options: ["Autonomy", "Competence", "Relatedness", "Intrinsic motivation", "Extrinsic motivation"],
+            correct: 2
+        },
+        {
+            q: "66. Sofia practices coding daily and feels confident she can complete a challenging project. Which need is met due to Self-Determination Theory?",
+            options: ["Autonomy", "Competence", "Relatedness", "Intrinsic motivation", "Extrinsic motivation"],
+            correct: 1
+        },
+        {
+            q: "67. During a lecture, a professor uses words students don’t understand, causing confusion. Which communicative barrier is this?",
+            options: ["Semantic", "Physical", "Emotional", "Cultural", "Psychological"],
+            correct: 0
+        },
+        {
+            q: "68. James is anxious during a meeting, so he misinterprets colleagues’ suggestions. Which communicative barrier is this?",
+            options: ["Semantic", "Physical", "Noise", "Cultural", "Psychological"],
+            correct: 4
+        },
+        {
+            q: "69. A manager’s direct feedback is perceived as rude by employees from another country. Which communicative barrier is this?",
+            options: ["Semantic", "Physical", "Emotional", "Cultural", "Psychological"],
+            correct: 3
+        },
+        {
+            q: "70. Loud construction outside prevents workers from hearing instructions. Which communicative barrier is this?",
+            options: ["Semantic", "Physical", "Emotional", "Cultural", "Psychological"],
+            correct: 1
+        },
+        {
+            q: "71. Which statement describes behaviour that an observer could directly record?",
+            options: ["Mira wanted the teacher's attention.", "Mira raised her hand three times.", "Mira expected the class to agree.", "Mira felt unsure of her answer.", "Mira found the question interesting."],
+            correct: 1
+        },
+        {
+            q: "72. A researcher asks each student the same questions in a conversation. Which method is this?",
+            options: ["Analysis of student diaries", "Classroom observation", "A memory test", "An interview", "An experiment"],
+            correct: 3
+        },
+        {
+            q: "73. A teacher wants to find out how students feel before exams. Which method gives a direct account of their feelings?",
+            options: ["Ask students to describe their feelings in a questionnaire.", "Check how many answers they change.", "Record how long the exam lasts.", "Count how many students arrive early.", "Compare their grades in two subjects."],
+            correct: 0
+        },
+        {
+            q: "74. Which change removes a common distraction while a student reads?",
+            options: ["Increasing the brightness of message alerts", "Listening to a conversation at the next table", "Keeping a group chat open beside the text", "Putting the phone on silent and out of sight", "Checking the news after each paragraph"],
+            correct: 3
+        },
+        {
+            q: "75. Lena closes her eyes and pictures the desks in her old classroom. Which sense is this memory linked to?",
+            options: ["Touch", "Taste", "Hearing", "Sight", "Smell"],
+            correct: 3
+        },
+        {
+            q: "76. A student looks only for examples that support his first idea. Which question would help him check for bias?",
+            options: ["“Which example makes my idea sound best?”", "“Who else already agrees with me?”", "“What evidence goes against my idea?”", "“How can I repeat my point more clearly?”", "“Which facts did I use the first time?”"],
+            correct: 2
+        },
+        {
+            q: "77. Which reason for reading a book shows intrinsic motivation?",
+            options: ["“I need the points for my final grade.”", "“My teacher checks our reading log.”", "“I enjoy finding out what happens next.”", "“I want to win the class reading prize.”", "“My parents promised me a reward.”"],
+            correct: 2
+        },
+        {
+            q: "78. A student says, “I want to learn Spanish so I can talk to my cousins.” Which part explains the motive?",
+            options: ["Choosing Spanish as the subject", "Completing the first lesson", "Buying a beginner's textbook", "Planning two lessons per week", "Wanting to talk to the cousins"],
+            correct: 4
+        },
+        {
+            q: "79. Which experience shows autonomy in learning?",
+            options: ["Choosing an essay topic you care about", "Getting the highest mark on a test", "Receiving praise for an accurate answer", "Feeling welcome in a new study group", "Completing a task before the deadline"],
+            correct: 0
+        },
+        {
+            q: "80. Which experience best illustrates the need for competence in self-determination theory?",
+            options: ["“My group includes me in its activities.”", "“My friend and I have similar interests.”", "“I chose this topic because it matters to me.”", "“I received a prize for attending class.”", "“I can now solve a problem I used to find difficult.”"],
+            correct: 4
+        },
+        {
+            q: "81. In self-determination theory, what does relatedness mean?",
+            options: ["Receiving a higher mark than others", "Having a choice about how to work", "Feeling able to master a task", "Finishing a task without help", "Feeling connected to other people"],
+            correct: 4
+        },
+        {
+            q: "82. What is the difference between an emotion and its outward expression?",
+            options: ["Feeling happy and smiling are both facial expressions.", "A smile has the same meaning in every situation.", "Feeling happy and smiling are both visible actions.", "A person who feels happy will always smile.", "Feeling happy is an emotion, and smiling can express it."],
+            correct: 4
+        },
+        {
+            q: "83. Which action helps a student manage anger before replying to a message?",
+            options: ["Reply immediately while the feeling is strongest.", "Forward the message to more classmates.", "List earlier arguments in the reply.", "Pause and let the feeling settle before writing back.", "Read the message aloud in an angry voice."],
+            correct: 3
+        },
+        {
+            q: "84. Which example shows willpower in everyday study?",
+            options: ["Keeping a promise to study despite the urge to play a game", "Remembering a friend's name when she walks in", "Hearing one's name in a quiet room", "Noticing a bright colour on a screen", "Feeling surprised when a lesson ends early"],
+            correct: 0
+        },
+        {
+            q: "85. Which action is an example of monitoring your own progress?",
+            options: ["Choosing the subject you want to study next term", "Comparing the chapters you finished with your weekly plan", "Buying a notebook for a new course", "Picking a place to study tomorrow", "Asking when the library opens"],
+            correct: 1
+        },
+        {
+            q: "86. Which statement describes a temporary psychological state?",
+            options: ["“I can recognise melodies easily.”", "“I feel nervous this morning before my speech.”", "“I value honesty in friendships.”", "“I usually enjoy working with people.”", "“I believe practice helps me learn.”"],
+            correct: 1
+        },
+        {
+            q: "87. Which comment gives specific feedback about a class presentation?",
+            options: ["“You always do well in class.”", "“The diagram helped me understand the three steps.”", "“That was nice.”", "“I liked it.”", "“You are a natural speaker.”"],
+            correct: 1
+        },
+        {
+            q: "88. Which action gives a quiet group member a chance to contribute?",
+            options: ["Guess their view and record it for the group.", "Invite them to share an idea and give them time to answer.", "Ask another member to speak on their behalf.", "Move to the next topic when there is a pause.", "Treat their silence as agreement with the group."],
+            correct: 1
+        },
+        {
+            q: "89. Two friends argue about where to study. Which question helps them identify the need behind each choice?",
+            options: ["“Who suggested a place first?”", "“What makes each place work well for you?”", "“Which place did the group choose last time?”", "“Who usually chooses where we go?”", "“Which place did we use last year?”"],
+            correct: 1
+        },
+        {
+            q: "90. Which sentence expresses a disagreement about an idea while respecting the speaker?",
+            options: ["“Someone else should explain it for you.”", "“You say that because you never listen.”", "“You always miss the main point.”", "“I read the result differently. Can we compare our reasons?”", "“Everyone knows your answer is wrong.”"],
+            correct: 3
+        },
+        {
+            q: "91. Which change shows that a disagreement is getting worse?",
+            options: ["The speakers agree on one point to discuss first.", "The speakers identify a misunderstanding.", "The speakers stop discussing the issue and start insulting each other.", "Both speakers ask what the other person needs.", "Each speaker gets a turn to explain their view."],
+            correct: 2
+        },
+        {
+            q: "92. Two classmates disagree about who will write the conclusion. Which reply sets out a clear agreement?",
+            options: ["“I'll draft it tonight, and you'll review it tomorrow morning.”", "“We had the same problem last term.”", "“We both want the report to be good.”", "“The conclusion matters to our grade.”", "“Someone should start on it soon.”"],
+            correct: 0
+        },
+        {
+            q: "93. After an argument, which apology takes responsibility for a specific action?",
+            options: ["“I interrupted you twice. I'm sorry I did that.”", "“I'm sorry you took it so personally.”", "“I'm sorry, but you interrupted me first.”", "“I'm sorry the meeting was so long.”", "“I'm sorry if anyone thought there was a problem.”"],
+            correct: 0
+        },
+        {
+            q: "94. Your teammate says: \"You are useless! I always have to do everything myself!\" What communication style is this?",
+            options: ["Assertive", "Passive", "Passive-aggressive", "Agressive", "Consultative"],
+            correct: 3
+        },
+        {
+            q: "95. Your friend asks for help, but today you're busy. You say, \"I can't help today, but I can help tomorrow.\" What communication style is this?",
+            options: ["Assertive", "Passive", "Passive-aggressive", "Agressive", "Manipulative"],
+            correct: 0
+        },
+        {
+            q: "96. A student disagrees with the group but stays silent because they are afraid of criticism. What communication style is this?",
+            options: ["Assertive", "Passive", "Passive-aggressive", "Agressive", "Manipulative"],
+            correct: 1
+        },
+        {
+            q: "97. Your teammate suggests an idea you dislike. You: \"Oh, brilliant idea, really, I never thought of something so… unique!\" What communication style is this?",
+            options: ["Assertive", "Passive", "Passive-aggressive", "Agressive", "Manipulative"],
+            correct: 2
+        },
+        {
+            q: "98. What year is considered to mark the beginning of psychology as an independent experimental science?",
+            options: ["1979", "1879", "1980", "1890", "1900"],
+            correct: 1
+        },
+        {
+            q: "99. Which of the following is an example of interpersonal conflict?",
+            options: ["Inner hesitation", "Dispute between friends", "Two rival companies competing for sales", "Conflict between different departments", "Struggling with personal values"],
+            correct: 1
+        },
+        {
+            q: "100. What type of conflict occurs within an individual when their goals, values, or roles are incompatible?",
+            options: ["Intrapersonal", "Interpersonal", "Intragroup", "Intergroup", "Organizational"],
+            correct: 0
+        }
+    ];
+
+    let currentIdx = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let flagged = new Array(questions.length).fill(false);
+    let isFinished = false;
+    let timeLeft = TEST_CONFIG.timeMinutes * 60;
+    let timerInterval;
+
+    function init() {
+        document.getElementById('studentFullName').textContent = TEST_CONFIG.studentName;
+        document.getElementById('miniAvatar').textContent = TEST_CONFIG.initials;
+        document.getElementById('bigAvatar').textContent = TEST_CONFIG.initials;
+        document.getElementById('subjectName').textContent = TEST_CONFIG.subject;
+        document.getElementById('controlType').textContent = TEST_CONFIG.controlType;
+        document.getElementById('totalTimeText').textContent = `${TEST_CONFIG.timeMinutes} мин.`;
+
+        populateSelect();
+        renderGrid();
+        renderQuestion();
+        updateProgress();
+        startTimer();
+    }
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        if (window.innerWidth <= 768) {
+            sidebar.classList.toggle('mobile-open');
+            overlay.classList.toggle('active');
+        } else {
+            sidebar.classList.toggle('collapsed');
+        }
+    }
+
+    function toggleStudentBody() {
+        const body = document.getElementById('studentCardBody');
+        body.style.display = body.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function toggleAllQuestions() {
+        const panel = document.getElementById('allQuestionsPanel');
+        const list = document.getElementById('allQuestionsList');
+        if (panel.style.display === 'block') {
+            panel.style.display = 'none';
+            return;
+        }
+        list.innerHTML = '';
+        questions.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'all-q-item';
+            const status = userAnswers[idx] !== null
+                ? '<span style="color:#00a878; font-weight:600;">Отвечен</span>'
+                : '<span style="color:#999;">Нет ответа</span>';
+            div.innerHTML = `<span><strong>№${idx + 1}.</strong> ${item.q}</span> ${status}`;
+            div.onclick = () => {
+                currentIdx = idx;
+                renderQuestion();
+                panel.style.display = 'none';
+            };
+            list.appendChild(div);
+        });
+        panel.style.display = 'block';
+    }
+
+    function populateSelect() {
+        const select = document.getElementById('questionSelect');
+        select.innerHTML = '';
+        questions.forEach((_, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = `Вопрос № ${idx + 1}`;
+            select.appendChild(opt);
+        });
+    }
+
+    function jumpToQuestion(val) {
+        currentIdx = parseInt(val, 10);
+        renderQuestion();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (isFinished) return;
+            timeLeft--;
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                finishTest(true);
+            }
+            const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const secs = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `00:${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function renderQuestion() {
+        const qData = questions[currentIdx];
+        document.getElementById('questionSelect').value = currentIdx;
+        document.getElementById('questionText').textContent = qData.q;
+
+        const starBtn = document.getElementById('starBtn');
+        starBtn.classList.toggle('active', flagged[currentIdx]);
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+
+        qData.options.forEach((optText, idx) => {
+            const label = document.createElement('label');
+            label.className = 'option-item';
+
+            if (isFinished) {
+                if (idx === qData.correct) {
+                    label.classList.add('correct-ans');
+                } else if (userAnswers[currentIdx] === idx) {
+                    label.classList.add('wrong-ans');
+                }
+            }
+
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'option';
+            radio.checked = userAnswers[currentIdx] === idx;
+            radio.disabled = isFinished;
+            radio.onchange = () => selectOption(idx);
+
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(optText));
+            container.appendChild(label);
+        });
+
+        renderGrid();
+    }
+
+    function selectOption(optIdx) {
+        if (isFinished) return;
+        userAnswers[currentIdx] = optIdx;
+        updateProgress();
+        renderGrid();
+    }
+
+    function toggleFlag() {
+        flagged[currentIdx] = !flagged[currentIdx];
+        renderQuestion();
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('questionGrid');
+        grid.innerHTML = '';
+
+        questions.forEach((q, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'grid-btn';
+            btn.textContent = idx + 1;
+
+            if (!isFinished) {
+                if (userAnswers[idx] !== null) btn.classList.add('answered');
+            } else {
+                if (userAnswers[idx] === q.correct) {
+                    btn.classList.add('res-correct');
+                } else {
+                    btn.classList.add('res-wrong');
+                }
+            }
+
+            if (idx === currentIdx) btn.classList.add('current');
+            if (flagged[idx]) btn.classList.add('flagged');
+
+            btn.onclick = () => {
+                currentIdx = idx;
+                renderQuestion();
+            };
+
+            grid.appendChild(btn);
+        });
+    }
+
+    function updateProgress() {
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        document.getElementById('progressText').textContent = `Вы ответили на ${answeredCount} из ${questions.length}`;
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            renderQuestion();
+        }
+    }
+
+    function nextQuestion() {
+        if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        }
+    }
+
+    function finishTest(auto = false) {
+        if (!auto && !confirm('Вы уверены, что хотите завершить тестирование?')) return;
+        isFinished = true;
+        clearInterval(timerInterval);
+
+        let score = 0;
+        questions.forEach((q, idx) => {
+            if (userAnswers[idx] === q.correct) score++;
+        });
+
+        const percent = Math.round((score / questions.length) * 100);
+        document.getElementById('scoreText').textContent = `Результат: ${score} из ${questions.length} (${percent}%)`;
+        document.getElementById('resultBanner').style.display = 'flex';
+        document.getElementById('finishBtn').style.display = 'none';
+
+        renderQuestion();
+    }
+
+    function restartTest() {
+        isFinished = false;
+        currentIdx = 0;
+        userAnswers = new Array(questions.length).fill(null);
+        flagged = new Array(questions.length).fill(false);
+        timeLeft = TEST_CONFIG.timeMinutes * 60;
+        document.getElementById('resultBanner').style.display = 'none';
+        document.getElementById('finishBtn').style.display = 'inline-block';
+        updateProgress();
+        renderQuestion();
+        startTimer();
+    }
+
+    init();
+</script>
+</body>
+</html>
